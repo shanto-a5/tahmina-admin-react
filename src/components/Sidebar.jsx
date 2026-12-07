@@ -1,11 +1,12 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { LogOut, LayoutDashboard, Image, FileText } from 'lucide-react';
+import { LogOut, LayoutDashboard, Image, FileText, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const navItems = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
   { name: 'Carousel Manager', href: '/carousel', icon: Image },
   { name: 'News & Events', href: '/posts', icon: FileText },
+  { name: 'Founder / Leadership', href: '/founder', icon: User },
 ];
 
 export default function Sidebar() {

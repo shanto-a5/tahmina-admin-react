@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard';
 import CarouselManager from './pages/CarouselManager';
 import BlogManager from './pages/BlogManager';
 import BlogPostDetail from './pages/BlogPostDetail';
+import FounderManager from './pages/FounderManager';
 
 // Layout
 import Sidebar from './components/Sidebar';
@@ -56,6 +57,11 @@ function AppContent() {
             <Route path="/posts/:slug" element={
               <ProtectedRoute>
                 <BlogPostDetail />
+              </ProtectedRoute>
+            } />
+            <Route path="/founder" element={
+              <ProtectedRoute>
+                <FounderManager />
               </ProtectedRoute>
             } />
             <Route path="*" element={<Navigate to="/" replace />} />
