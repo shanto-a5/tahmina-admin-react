@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Edit, Save, X, Upload } from 'lucide-react';
+import { Edit, Save, X, Upload, Loader2 } from 'lucide-react';
 import api from '../utils/api';
 import toast from 'react-hot-toast';
 
@@ -7,6 +7,7 @@ export default function CarouselManager() {
   const [slides, setSlides] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editingSlot, setEditingSlot] = useState(null);
+  const [saving, setSaving] = useState(false);
   const [editForm, setEditForm] = useState({
     eyebrowLabel: '',
     headline: '',
@@ -63,6 +64,7 @@ export default function CarouselManager() {
   const updateSlide = async () => {
     if (!editingSlot) return;
 
+    setSaving(true);
     try {
       const formData = new FormData();
       if (editForm.eyebrowLabel) formData.append('eyebrowLabel', editForm.eyebrowLabel);
@@ -78,6 +80,8 @@ export default function CarouselManager() {
       closeEdit();
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to update slide');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -160,7 +164,8 @@ export default function CarouselManager() {
               </h2>
               <button
                 onClick={closeEdit}
-                className="p-1.5 rounded-lg bg-[#27272A]/50 hover:bg-[#27272A] transition-colors"
+                disabled={saving}
+                className="p-1.5 rounded-lg bg-[#27272A]/50 hover:bg-[#27272A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -191,6 +196,7 @@ export default function CarouselManager() {
                   accept="image/*"
                   className="hidden"
                   onChange={handleImageUpload}
+                  disabled={saving}
                 />
               </div>
 
@@ -206,6 +212,7 @@ export default function CarouselManager() {
                   className="w-full px-3 py-2 rounded-xl bg-[#131315] border border-[#27272A] text-[#e5e1e4] text-sm"
                   placeholder="FLAGSHIP OFFICE"
                   maxLength={32}
+                  disabled={saving}
                 />
                 <div className={`mt-1 text-xs ${charCount(editForm.eyebrowLabel, 32).warning ? 'text-amber-400' : 'text-[#a1a1aa]'}`}>
                   {editForm.eyebrowLabel.length}/32
@@ -224,6 +231,7 @@ export default function CarouselManager() {
                   className="w-full px-3 py-2 rounded-xl bg-[#131315] border border-[#27272A] text-[#e5e1e4] text-sm"
                   placeholder="Premier Workforce Deployment Facility."
                   maxLength={65}
+                  disabled={saving}
                 />
                 <div className={`mt-1 text-xs ${charCount(editForm.headline, 65).warning ? 'text-amber-400' : 'text-[#a1a1aa]'}`}>
                   {editForm.headline.length}/65
@@ -242,6 +250,7 @@ export default function CarouselManager() {
                   placeholder="State-of-the-art recruitment center in Dhaka..."
                   maxLength={140}
                   rows={3}
+                  disabled={saving}
                 />
                 <div className={`mt-1 text-xs ${charCount(editForm.description, 140).warning ? 'text-amber-400' : 'text-[#a1a1aa]'}`}>
                   {editForm.description.length}/140
@@ -273,16 +282,27 @@ export default function CarouselManager() {
             <div className="flex justify-end gap-3 mt-6">
               <button
                 onClick={closeEdit}
-                className="px-4 py-2 rounded-xl bg-[#27272A]/50 text-[#a1a1aa] hover:bg-[#27272A] transition-colors"
+                disabled={saving}
+                className="px-4 py-2 rounded-xl bg-[#27272A]/50 text-[#a1a1aa] hover:bg-[#27272A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancel
               </button>
               <button
                 onClick={updateSlide}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 text-black font-medium hover:bg-amber-600 transition-colors"
+                disabled={saving}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 text-black font-medium hover:bg-amber-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Save className="w-4 h-4" />
-                Save Changes
+                {saving ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Uploading & Saving...
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-4 h-4" />
+                    Save Changes
+                  </>
+                )}
               </button>
             </div>
           </div>

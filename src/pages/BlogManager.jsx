@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Edit, Trash2, Calendar, Image as ImageIcon, Clock, X } from 'lucide-react';
+import { Plus, Edit, Trash2, Calendar, Image as ImageIcon, Clock, X, Loader2 } from 'lucide-react';
 import api from '../utils/api';
 import toast from 'react-hot-toast';
 
@@ -16,6 +16,7 @@ export default function BlogManager() {
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingPost, setEditingPost] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     title: '',
     category: '',
@@ -70,6 +71,7 @@ export default function BlogManager() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       const formData = new FormData();
 
@@ -111,6 +113,8 @@ export default function BlogManager() {
       });
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to save post');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -286,7 +290,8 @@ export default function BlogManager() {
               </h2>
               <button
                 onClick={() => { setShowCreateModal(false); setEditingPost(null); }}
-                className="p-1.5 rounded-lg bg-[#27272A]/50 hover:bg-[#27272A] transition-colors"
+                disabled={submitting}
+                className="p-1.5 rounded-lg bg-[#27272A]/50 hover:bg-[#27272A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -306,6 +311,7 @@ export default function BlogManager() {
                     placeholder="Event Title"
                     maxLength={110}
                     required
+                    disabled={submitting}
                   />
                   <div className={`mt-1 text-xs ${charCount(form.title, 110).warning ? 'text-amber-400' : 'text-[#a1a1aa]'}`}>
                     {form.title.length}/110
@@ -321,6 +327,7 @@ export default function BlogManager() {
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-[#131315] border border-[#27272A] text-[#e5e1e4] text-sm"
                     required
+                    disabled={submitting}
                   >
                     <option value="">Select category</option>
                     {CATEGORY_OPTIONS.map((cat) => (
@@ -339,6 +346,7 @@ export default function BlogManager() {
                     onChange={(e) => setForm({ ...form, eventDate: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-[#131315] border border-[#27272A] text-[#e5e1e4] text-sm"
                     required
+                    disabled={submitting}
                   />
                 </div>
 
@@ -353,6 +361,7 @@ export default function BlogManager() {
                     className="w-full px-3 py-2 rounded-xl bg-[#131315] border border-[#27272A] text-[#e5e1e4] text-sm"
                     placeholder="Dhaka, Bangladesh"
                     maxLength={60}
+                    disabled={submitting}
                   />
                 </div>
 
@@ -364,6 +373,7 @@ export default function BlogManager() {
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-[#131315] border border-[#27272A] text-[#e5e1e4] text-sm"
+                    disabled={submitting}
                   >
                     <option value="published">Published</option>
                     <option value="draft">Draft</option>
@@ -384,6 +394,7 @@ export default function BlogManager() {
                   maxLength={220}
                   rows={2}
                   required
+                  disabled={submitting}
                 />
                 <div className={`mt-1 text-xs ${charCount(form.summary, 220).warning ? 'text-amber-400' : 'text-[#a1a1aa]'}`}>
                   {form.summary.length}/220
@@ -414,6 +425,7 @@ export default function BlogManager() {
                   accept="image/*"
                   className="hidden"
                   onChange={(e) => handleImageUpload(e, 'cover')}
+                  disabled={submitting}
                 />
               </div>
 
@@ -429,7 +441,8 @@ export default function BlogManager() {
                       <button
                         type="button"
                         onClick={() => setForm({ ...form, galleryImages: form.galleryImages.filter((_, i) => i !== idx) })}
-                        className="absolute -top-1 -right-1 p-0.5 rounded-full bg-red-500 text-white"
+                        disabled={submitting}
+                        className="absolute -top-1 -right-1 p-0.5 rounded-full bg-red-500 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -451,6 +464,7 @@ export default function BlogManager() {
                   multiple
                   className="hidden"
                   onChange={(e) => handleImageUpload(e, 'gallery')}
+                  disabled={submitting}
                 />
               </div>
 
@@ -466,6 +480,7 @@ export default function BlogManager() {
                   placeholder="Full article content..."
                   rows={6}
                   required
+                  disabled={submitting}
                 />
               </div>
 
@@ -473,15 +488,24 @@ export default function BlogManager() {
                 <button
                   type="button"
                   onClick={() => { setShowCreateModal(false); setEditingPost(null); }}
-                  className="px-4 py-2 rounded-xl bg-[#27272A]/50 text-[#a1a1aa] hover:bg-[#27272A] transition-colors"
+                  disabled={submitting}
+                  className="px-4 py-2 rounded-xl bg-[#27272A]/50 text-[#a1a1aa] hover:bg-[#27272A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-amber-500 text-black font-medium hover:bg-amber-600 transition-colors"
+                  disabled={submitting}
+                  className="px-4 py-2 rounded-xl bg-amber-500 text-black font-medium hover:bg-amber-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {editingPost ? 'Update' : 'Create'}
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                      {editingPost ? 'Saving Post...' : 'Publishing Post...'}
+                    </>
+                  ) : (
+                    editingPost ? 'Update' : 'Create'
+                  )}
                 </button>
               </div>
             </form>
