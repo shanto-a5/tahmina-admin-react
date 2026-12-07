@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@reference "tailwindcss";
+
+:root {
+  --text: #a1a1aa;
+  --text-h: #e5e1e4;
+  --bg: #000000;
+  --card-bg: #0A0A0C;
+  --border: #27272A;
+  --accent: #F59E0B;
+  --accent-light: #FFC174;
+  --surface: #131315;
+  --sans: "Geist", system-ui, "Segoe UI", Roboto, sans-serif;
+  --heading: "Hanken Grotesk", system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #a1a1aa;
+    --text-h: #e5e1e4;
+    --bg: #000000;
+    --card-bg: #0A0A0C;
+    --border: #27272A;
+    --accent: #F59E0B;
+    --accent-light: #FFC174;
+    --surface: #131315;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.card {
+  @apply bg-[#0A0A0C] border border-[#27272A] rounded-xl;
+}
+
+.btn-primary {
+  @apply bg-[#F59E0B] hover:bg-[#FFC174] text-[#000000] font-semibold rounded-xl transition-colors;
+}
+
+.btn-outline {
+  @apply bg-transparent border border-[#F59E0B] text-[#F59E0B] rounded-xl hover:bg-[#F59E0B]/10 transition-colors;
+}
+
+.text-primary {
+  @apply text-[#F59E0B];
+}
+
+.border-hairline {
+  @apply border-[rgba(255,255,255,0.08)];
+}
+
+.glass {
+  @apply bg-[rgba(255,255,255,0.03)] backdrop-blur-2xl;
+}
