@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
@@ -11,6 +11,7 @@ import CarouselManager from './pages/CarouselManager';
 import BlogManager from './pages/BlogManager';
 import BlogPostDetail from './pages/BlogPostDetail';
 import FounderManager from './pages/FounderManager';
+import OpportunitiesManager from './pages/OpportunitiesManager';
 
 // Layout
 import Sidebar from './components/Sidebar';
@@ -30,13 +31,16 @@ function App() {
 function AppContent() {
   const location = useLocation();
   const isLoginPage = location.pathname === '/login';
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-[#000000] text-[#e5e1e4]">
-      {!isLoginPage && <Sidebar />}
-      <div className={!isLoginPage ? 'lg:ml-[280px]' : ''}>
+      {!isLoginPage && (
+        <Sidebar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
+      )}
+      <div className={!isLoginPage ? 'md:ml-[280px]' : ''}>
         {!isLoginPage && <Header />}
-        <main className="p-4 lg:p-6 xl:p-8 pt-20 lg:pt-6">
+        <main className="p-4 lg:p-6 xl:p-8">
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/" element={
@@ -62,6 +66,11 @@ function AppContent() {
             <Route path="/founder" element={
               <ProtectedRoute>
                 <FounderManager />
+              </ProtectedRoute>
+            } />
+            <Route path="/opportunities" element={
+              <ProtectedRoute>
+                <OpportunitiesManager />
               </ProtectedRoute>
             } />
             <Route path="*" element={<Navigate to="/" replace />} />
